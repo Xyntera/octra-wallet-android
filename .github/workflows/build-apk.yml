@@ -2,7 +2,7 @@ name: Build Android APK
 
 on:
   push:
-    branches: [ main, master, update-webcli-2026-12-09 ]
+    branches: [ main, master, update-webcli-2026-12-09, update-mobile-ui-2026-12-10 ]
   pull_request:
     branches: [ main, master ]
   workflow_dispatch:
