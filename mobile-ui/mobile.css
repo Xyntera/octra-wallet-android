@@ -1,0 +1,236 @@
+/* SPDX-License-Identifier: BSD-3-Clause */
+/* mobile.css — Octra Wallet Android: mobile/responsive layer.
+   NOT part of upstream webcli. This file is the ONLY stylesheet the Android
+   wrapper adds on top of webcli's static/ UI. It is applied after a webcli
+   sync by mobile-ui/apply_mobile_ui.py (cross_compile.sh runs it after its
+   static/ sync) and linked last in <head> on index/circles/cipher/bridge/
+   swap so it wins over upstream style.css, cipher.css and page-inline
+   styles at equal specificity.
+   Everything is gated behind max-width media queries: desktop (>900px)
+   rendering is byte-for-byte the upstream layout. Design, colours and
+   typography are upstream's — this layer only fixes fit, touch targets,
+   input zoom, contained scrolling and safe areas on phones/tablets. */
+
+/* ---------- touch devices up to tablet width: <=900px ---------- */
+@media (max-width: 900px) {
+  img, svg, canvas { max-width: 100%; }
+
+  /* gallery grid minmax(320px,1fr) must never exceed its container */
+  .ui-gallery-grid { grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); }
+  .ui-gallery { width: 96%; }
+
+  /* ---- inputs: >=16px stops auto-zoom on focus; >=44px tall ---- */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  textarea, select {
+    font-size: 16px !important;
+  }
+  /* code editors stay 11px: their syntax-highlight overlay is laid out at
+     11px and would misalign (documented exception, dev view only) */
+  .code-editor, .editor-body textarea.code-editor { font-size: 11px !important; }
+  .form-row input, .form-row select,
+  .circle-shell input[type="text"], .circle-shell input[type="password"],
+  .circle-select, .modal-input {
+    min-height: 44px;
+    padding: 10px 8px;
+  }
+  .form-row textarea { padding: 10px 8px; }
+  .input-row { min-height: 48px; }
+  .input-row input { min-height: 48px; }
+  input[type="checkbox"], input[type="radio"] {
+    width: 22px;
+    height: 22px;
+    accent-color: #3B567F;
+    vertical-align: middle;
+  }
+
+  /* ---- touch targets: >=44px for buttons, tabs, summaries ---- */
+  .action-btn {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 10px;
+  }
+  .ide-picker-actions .action-btn { display: block; min-height: 56px; }
+  .load-more { min-height: 44px; padding: 12px 8px; }
+  .modal-btn { min-height: 44px; padding: 12px 16px; }
+  .token-btn { min-height: 44px; padding: 10px 14px; }
+  .token-actions { flex-wrap: wrap; }
+  .connect-btn { min-height: 44px; padding: 10px 14px; }
+  .max-btn { min-height: 44px; min-width: 48px; padding: 8px 10px; }
+  .dir-tabs button { min-height: 48px; }
+  .bridge-btn, .swap-btn { min-height: 52px; }
+  .modal-btns button { min-height: 48px; }
+  .unlock-screen button { min-height: 48px; }
+  .ide-btn { width: 44px; height: 44px; }
+  .ide-btn-small { width: 44px; height: 44px; }
+  .ide-tab { min-height: 44px; display: flex; align-items: center; }
+  .ide-bottom-tab { min-height: 44px; }
+  .import-tab {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 12px;
+  }
+  .back-link, .dash-more-row a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 8px;
+  }
+  details > summary { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
+  .circle-preview-link { display: inline-block; padding: 10px 4px; }
+
+  /* ---- modals: fit the screen, scroll internally, mind the insets ---- */
+  #modal-overlay {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+             calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  #modal-box, .status-modal {
+    width: 100%;
+    min-width: 0;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    padding: 20px 16px;
+  }
+  .modal-overlay {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 12px
+             calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  .modal-box {
+    min-width: 0;
+    width: min(520px, calc(100vw - 24px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+  .modal-buttons { flex-wrap: wrap; }
+  .modal-buttons .modal-btn { flex: 1 1 40%; }
+}
+
+/* ---------- tablet / small-window band: 701-900px ---------- */
+@media (min-width: 701px) and (max-width: 900px) {
+  /* upstream nav is nowrap with min-width:100px x 8 tabs = 800px minimum,
+     which overflows every narrower window (measured scrollWidth 832 @768) */
+  .nav-tabs { flex-wrap: nowrap; }
+  .nav-tabs a {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 2px;
+    font-size: 10px;
+  }
+}
+
+/* ---------- phones: <=700px (upstream's own breakpoint) ---------- */
+@media (max-width: 700px) {
+  html, body { overflow-x: clip; }
+  body { font-size: 12px; }
+
+  .wrap {
+    width: 100%;
+    border-left: none;
+    border-right: none;
+  }
+
+  /* header: wrap instead of crowding, respect the notch */
+  header {
+    flex-wrap: wrap;
+    row-gap: 4px;
+    min-height: 56px;
+    padding-top: calc(6px + env(safe-area-inset-top, 0px));
+    padding-bottom: 6px;
+  }
+  header .subtitle {
+    font-size: 10px;
+    max-width: 100%;
+  }
+  .hdr-right-group { margin-left: auto; }
+  header .right { font-size: 11px; padding: 4px 8px; }
+  header .logout-btn, .network-picker summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .network-menu { min-width: min(240px, 82vw); }
+  .network-menu button { min-height: 44px; padding: 10px 8px; }
+  .network-result {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    z-index: 2000;
+  }
+
+  /* nav: 4 tabs per row, full-height touch targets (was ~26px tall) */
+  .nav-tabs { flex-wrap: wrap; }
+  .nav-tabs a {
+    flex: 1 1 25%;
+    min-width: 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+
+  /* stats: a little more air, values one step larger */
+  .stat-box { padding: 10px 8px; }
+  .stat-box .value { font-size: 13px; }
+
+  .section-title { padding: 8px; }
+  .form-area { padding: 12px 10px; }
+  .footer { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .token-name { max-width: 42vw; }
+  .connect-row .cr-addr { max-width: 42vw; }
+
+  /* ---- wide content scrolls inside its container, never the page ---- */
+  .stealth-table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .stealth-outputs-area { overflow-x: auto; max-width: 100%; }
+  .ide-bottom-tabs { overflow-x: auto; flex-wrap: nowrap; }
+  .console-output, .disasm-view { overflow-x: auto; }
+  .storage-row { flex-wrap: wrap; row-gap: 2px; }
+  .storage-key { min-width: 0; flex: 1 1 100%; margin-right: 0; }
+
+  /* dev/IDE view: tree stacks above the editor instead of squeezing it */
+  .ide-layout { flex-direction: column; min-height: 0; }
+  .ide-file-tree {
+    width: 100%;
+    min-width: 0;
+    max-height: 200px;
+    border-right: none;
+    border-bottom: 1px solid #D0D5DD;
+  }
+  .ide-editor-area { width: 100%; }
+  .editor-wrap { height: 320px; }
+  .ide-project-bar { flex-wrap: wrap; }
+
+  /* circles: browser overlay goes full-screen, preview shrinks to fit */
+  .circle-browser-overlay { inset: 0; border: none; }
+  .circle-preview-body, .circle-preview-text { min-height: 55dvh; }
+
+  /* bridge/swap shell: use the whole phone width */
+  .bridge-wrap, .swap-wrap { width: 100%; }
+}
+
+/* ---------- small phones: <=480px ---------- */
+@media (max-width: 480px) {
+  /* stats breathe: two per row instead of three cramped columns */
+  .stat-box { flex: 1 1 50%; min-width: 50%; }
+  .stat-box:last-child { flex-grow: 1; }
+
+  .mnemonic-grid { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+
+  .detail-table td:first-child { width: 84px; }
+
+  #modal-btns { gap: 6px; }
+}
