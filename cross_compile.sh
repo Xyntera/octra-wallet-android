@@ -173,6 +173,13 @@ if [ -d "$WEBCLI_DIR/static" ]; then
     mkdir -p "$OUT_DIR/static"
     cp -r "$WEBCLI_DIR/static/." "$OUT_DIR/static/"
     echo "Copied static/ -> assets/static/ (full sync)"
+    # Re-apply the Android wrapper's mobile UI layer (mobile.css +
+    # viewport-fit + stylesheet link) — it is not part of upstream webcli
+    # and would otherwise be wiped by the full sync above.
+    if [ -f "$(dirname "$0")/mobile-ui/apply_mobile_ui.py" ]; then
+        python3 "$(dirname "$0")/mobile-ui/apply_mobile_ui.py" "$OUT_DIR/static" \
+            || echo "WARNING: mobile UI layer could not be re-applied"
+    fi
 else
     echo "WARNING: $WEBCLI_DIR/static not found — web UI will be missing"
 fi
