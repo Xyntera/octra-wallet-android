@@ -80,6 +80,11 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Default package list starts with legacy 'tools', which current
+          # cmdline-tools no longer offers (sdkmanager fails). Install only
+          # what this app needs: compileSdk 34 + build-tools 34.
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - name: Decode Keystore
         run: |
