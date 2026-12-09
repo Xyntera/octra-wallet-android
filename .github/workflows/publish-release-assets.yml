@@ -1,0 +1,40 @@
+name: Publish Release Assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run ID to take artifacts from"
+        required: true
+        default: "48371498689"
+      tag:
+        description: "Release tag to upload assets to"
+        required: true
+        default: "v1.3-webcli-a9a6ce6"
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --name octra-wallet-apk --dir dl/apk
+          gh run download "${{ inputs.run_id }}" --repo "${{ github.repository }}" --name octra-wallet-arm64-binary --dir dl/bin
+          find dl -type f -exec ls -l {} \;
+
+      - name: Upload assets to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_PATH="$(find dl/apk -name '*.apk' | head -n 1)"
+          test -n "$APK_PATH"
+          cp "$APK_PATH" octrawallet.apk
+          cp dl/bin/octra_wallet_arm64 octra_wallet_arm64
+          ls -l octrawallet.apk octra_wallet_arm64
+          gh release upload "${{ inputs.tag }}" octrawallet.apk octra_wallet_arm64 --repo "${{ github.repository }}" --clobber
